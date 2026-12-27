@@ -59,8 +59,31 @@ extra = """
 				android:letterSpacing="0.15"
 				app:layout_constraintTop_toTopOf="parent" />
 """
-previous = "coldz_header"
-for ident, label in (("bedrock_button", "Play Bedrock"), ("fps_button", "FPS Boost"), ("theme_button", "Change Theme")):
+extra += """
+			<LinearLayout
+				android:id="@+id/coldz_tiles"
+				android:layout_width="match_parent"
+				android:layout_height="140dp"
+				android:paddingHorizontal="8dp"
+				app:layout_constraintTop_toBottomOf="@id/coldz_header">
+"""
+for ident, label in (("java_tile", "JAVA\\nTap to play"), ("bedrock_button", "BEDROCK\\nTap to play")):
+    extra += f"""
+				<TextView
+					android:id="@+id/{ident}"
+					android:layout_width="0dp"
+					android:layout_height="match_parent"
+					android:layout_weight="1"
+					android:layout_margin="5dp"
+					android:gravity="center"
+					android:text="{label}"
+					android:textColor="#FFFFFF"
+					android:textSize="22sp"
+					android:textStyle="bold" />
+"""
+extra += "			</LinearLayout>\n"
+previous = "coldz_tiles"
+for ident, label in (("mods_button", "Install Mods (Modrinth)"), ("fps_button", "FPS Boost"), ("theme_button", "Change Theme")):
     extra += f"""
 			<com.kdt.mcgui.LauncherMenuButton
 				android:id="@+id/{ident}"
@@ -94,6 +117,8 @@ edit(fragment, "        mVersionSpinner = view.findViewById(R.id.mc_version_spin
             prefs.edit().putInt("theme", (prefs.getInt("theme", 0) + 1) % COLDZ_THEMES.length).apply();
             applyTheme(view);
         });
+        view.findViewById(R.id.java_tile).setOnClickListener(v -> view.findViewById(R.id.play_button).performClick());
+        view.findViewById(R.id.mods_button).setOnClickListener(v -> openMods());
         applyTheme(view);
 """)
 edit(fragment, "    private File getCurrentProfileDirectory() {", """    // Ice, Emerald, Amethyst, Lava: accent, accent dark, background
@@ -110,7 +135,9 @@ edit(fragment, "    private File getCurrentProfileDirectory() {", """    // Ice,
         view.setBackground(rounded(c[2], 0xFF05070D, 0));
         ((TextView) view.findViewById(R.id.coldz_header)).setTextColor(c[0]);
         view.findViewById(R.id._background_display_view).setBackgroundColor(c[2]);
-        int[] ids = {R.id.bedrock_button, R.id.fps_button, R.id.theme_button, R.id.custom_control_button,
+        view.findViewById(R.id.java_tile).setBackground(rounded(c[0], c[1], 22 * dp));
+        view.findViewById(R.id.bedrock_button).setBackground(rounded(0xFF4ADE80, 0xFF166534, 22 * dp));
+        int[] ids = {R.id.mods_button, R.id.fps_button, R.id.theme_button, R.id.custom_control_button,
                 R.id.install_jar_button, R.id.share_logs_button, R.id.open_files_button};
         for (int id : ids) {
             View button = view.findViewById(id);
@@ -130,6 +157,17 @@ edit(fragment, "    private File getCurrentProfileDirectory() {", """    // Ice,
         return drawable;
     }
 
+    private void openMods() {
+        if (!hasOnlineProfile()) {
+            hasNoOnlineProfileDialog(requireActivity());
+            return;
+        }
+        String current = LauncherPreferences.DEFAULT_PREF.getString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, null);
+        LauncherProfiles.load();
+        MinecraftProfile profile = current == null ? null : LauncherProfiles.mainProfileJson.profiles.get(current);
+        ColdZMods.open(requireActivity(), getCurrentProfileDirectory(), profile == null ? null : profile.lastVersionId);
+    }
+
     private void playBedrock() {
         Intent game = requireContext().getPackageManager().getLaunchIntentForPackage("com.mojang.minecraftpe");
         if (game != null) startActivity(game);
@@ -143,4 +181,6 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.ViewGroup;
 import android.widget.TextView;
 """)
+source = pathlib.Path(__file__).parent / "ColdZMods.java"
+(fragment.parent / "ColdZMods.java").write_text(source.read_text())
 print("ColdZ patch applied")
