@@ -44,5 +44,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v2.1-${{ github.run_number }}" ColdZ-Launcher.apk --title "ColdZ Launcher 2.1" --latest \
+          gh release create "v3.0-${{ github.run_number }}" ColdZ-Launcher.apk --title "ColdZ Launcher 3.0" --latest \
             --notes "Built on Amethyst-Android (https://github.com/AngelAuraMC/Amethyst-Android), LGPL-3.0. Changes: coldz/patch.py. Not an official Minecraft product."
