@@ -251,7 +251,7 @@ edit(fragment, "    private File getCurrentProfileDirectory() {", """    // Ice,
                 .setPositiveButton("Add", (d, w) -> {
                     String host = address.getText().toString().trim();
                     String number = port.getText().toString().trim();
-                    if (!host.matches("[A-Za-z0-9.-]+") || !number.matches("\\d{1,5}")) {
+                    if (!host.matches("[A-Za-z0-9.-]+") || !number.matches("[0-9]{1,5}")) {
                         Toast.makeText(requireContext(), "Check the address and port", Toast.LENGTH_LONG).show();
                         return;
                     }
