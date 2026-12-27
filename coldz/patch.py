@@ -63,63 +63,67 @@ def column(ident, content, extra=""):
 
 def screen(sideways):
     wide = 'android:layout_width="match_parent"'
-    hero = f"""<LinearLayout android:id="@+id/hero" android:orientation="vertical" android:gravity="center" android:padding="16dp"
-        android:layout_margin="6dp" android:layout_width="{'0dp' if sideways else 'match_parent'}"
-        android:layout_height="{'match_parent' if sideways else '230dp'}" {'android:layout_weight="1"' if sideways else ''}>
+    grow = 'android:layout_height="0dp" android:layout_weight="1"'
+    hero = f"""<LinearLayout android:id="@+id/hero" android:orientation="vertical" android:gravity="bottom" android:padding="20dp"
+        {wide} android:layout_height="{'150dp' if sideways else '260dp'}">
         <TextView android:id="@+id/coldz_header" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="COLDZ CLIENT" android:letterSpacing="0.35" android:textStyle="bold" android:textSize="14sp"/>
+            android:text="COLDZ LAUNCHER" android:letterSpacing="0.3" android:textStyle="bold" android:textSize="13sp"/>
         <TextView android:id="@+id/hero_title" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="32sp"/>
+            android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="30sp"/>
         <TextView android:id="@+id/hero_subtitle" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:textColor="#CCFFFFFF" android:textSize="13sp"/>
     </LinearLayout>"""
-    dock = column("java_bar", f"""<LinearLayout {wide} android:layout_height="52dp">
-            <com.kdt.mcgui.mcVersionSpinner android:id="@+id/mc_version_spinner" android:layout_width="0dp" android:layout_weight="1"
-                android:layout_height="match_parent" android:background="@android:color/transparent" android:drawableEnd="@drawable/spinner_arrow"
-                app:drawableEndSize="@dimen/padding_heavy" app:drawableStartIntegerScaling="true"
-                app:drawableStartSize="@dimen/_36sdp" app:drawableEndPadding="@dimen/_1sdp"/>
-            <ImageButton android:id="@+id/edit_profile_button" android:layout_width="52dp" android:layout_height="match_parent"
-                android:background="?android:attr/selectableItemBackground" android:src="@drawable/ic_edit_profile"/>
-        </LinearLayout>
-        <com.kdt.mcgui.MineButton android:id="@+id/play_button" {wide} android:layout_height="64dp" android:text="LAUNCH" android:textSize="20sp"/>""",
-        'android:padding="6dp"')
-    dock += f'<com.kdt.mcgui.MineButton android:id="@+id/bedrock_button" {wide} android:layout_height="64dp" android:layout_margin="6dp" android:text="LAUNCH BEDROCK" android:textSize="20sp"/>'
+    version = f"""<LinearLayout android:layout_height="52dp" android:layout_width="{'0dp' if sideways else 'match_parent'}" {'android:layout_weight="1"' if sideways else ''}>
+        <com.kdt.mcgui.mcVersionSpinner android:id="@+id/mc_version_spinner" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="match_parent" android:background="@android:color/transparent" android:drawableEnd="@drawable/spinner_arrow"
+            app:drawableEndSize="@dimen/padding_heavy" app:drawableStartIntegerScaling="true"
+            app:drawableStartSize="@dimen/_36sdp" app:drawableEndPadding="@dimen/_1sdp"/>
+        <ImageButton android:id="@+id/edit_profile_button" android:layout_width="44dp" android:layout_height="match_parent"
+            android:background="?android:attr/selectableItemBackground" android:src="@drawable/ic_edit_profile"/>
+    </LinearLayout>"""
+    play = f"""<com.kdt.mcgui.MineButton android:id="@+id/play_button" android:layout_width="{'220dp' if sideways else 'match_parent'}"
+        android:layout_height="60dp" android:text="PLAY" android:textSize="22sp"/>"""
+    spacer = '<View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>'
+    bar = version + play + spacer if sideways else play + version
+    dock = f"""<LinearLayout android:id="@+id/java_bar" android:orientation="{'horizontal' if sideways else 'vertical'}" android:gravity="center"
+        android:padding="8dp" android:background="#99000000" {wide} android:layout_height="wrap_content">{bar}</LinearLayout>
+    <com.kdt.mcgui.MineButton android:id="@+id/bedrock_button" android:layout_width="{'260dp' if sideways else 'match_parent'}"
+        android:layout_height="60dp" android:layout_gravity="center_horizontal" android:layout_margin="8dp" android:text="PLAY" android:textSize="22sp"/>"""
     cards = (column("java_home", row(button("mods_button", "Get Mods", "@drawable/ic_add")))
              + column("bedrock_panel", row(button("server_button", "Add Server"), button("import_button", "Import Pack"))
                       + row(button("update_button", "Get / Update")))
              + row(button("fps_button", "FPS Boost")))
-    if sideways:
-        home = f"""<LinearLayout android:id="@+id/page_home" android:layout_width="match_parent" android:layout_height="match_parent">
-            {hero}<ScrollView android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent">{column("", dock + cards)}</ScrollView></LinearLayout>"""
-    else:
-        home = f'<ScrollView android:id="@+id/page_home" {wide} android:layout_height="match_parent">{column("", hero + dock + cards)}</ScrollView>'
+    home = f"""<LinearLayout android:id="@+id/page_home" android:orientation="vertical" {wide} android:layout_height="match_parent">
+        <ScrollView {wide} {grow}>{column("", hero + column("", cards, 'android:padding="4dp"'))}</ScrollView>{dock}</LinearLayout>"""
     tools = (column("java_panel", row(button("open_files_button", "Files", "@drawable/ic_folder"),
                                       button("custom_control_button", "Controls", "@drawable/ic_menu_custom_controls"))
                     + row(button("install_jar_button", "Run .jar", "@drawable/ic_menu_install_jar"),
                           button("share_logs_button", "Share logs", "@android:drawable/ic_menu_share")))
-             + row(button("theme_button", "Change Theme"))
+             + row(button("theme_button", "Change Color"))
              + row(button("news_button", "Wiki", extra='android:visibility="gone"'),
                    button("discord_button", "Discord", extra='android:visibility="gone"'))
              + f'<TextView {wide} android:layout_height="wrap_content" android:padding="12dp" android:textColor="#88FFFFFF" android:textSize="11sp" android:text="Java engine: Amethyst (LGPL-3.0). Not an official Minecraft product."/>')
-    pages = f"""<FrameLayout android:layout_width="{'0dp' if sideways else 'match_parent'}" android:layout_height="{'match_parent' if sideways else '0dp'}" android:layout_weight="1">
-        {home}<ScrollView android:id="@+id/page_tools" {wide} android:layout_height="match_parent" android:visibility="gone">{column("", tools)}</ScrollView></FrameLayout>"""
-    size = 'android:layout_width="84dp" android:layout_height="0dp"' if sideways else 'android:layout_width="0dp" android:layout_height="54dp"'
-    nav = "".join(text(i, t, size + ' android:layout_weight="1" android:textSize="13sp"')
-                  for i, t in (("nav_home", "HOME"), ("nav_mods", "MODS"), ("nav_tools", "TOOLS")))
-    tabs = "".join(text(i, t, 'android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp" android:layout_margin="4dp" android:textSize="14sp"')
-                   for i, t in (("tab_java", "JAVA"), ("tab_bedrock", "BEDROCK")))
+    pages = f"""<FrameLayout {wide} {grow}>{home}
+        <ScrollView android:id="@+id/page_tools" {wide} android:layout_height="match_parent" android:visibility="gone">{column("", tools)}</ScrollView></FrameLayout>"""
+    top = "".join(text(i, t, 'android:layout_width="0dp" android:layout_weight="1" android:layout_height="40dp" android:textSize="14sp"')
+                  for i, t in (("nav_home", "PLAY"), ("nav_mods", "MODS"), ("nav_tools", "TOOLS")))
+    top = f'<LinearLayout {wide} android:layout_height="wrap_content">{top}</LinearLayout>'
     if sideways:
-        body = f"""<LinearLayout {wide} android:layout_height="0dp" android:layout_weight="1">
-            <LinearLayout android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="match_parent" android:background="#66000000">{nav}</LinearLayout>{pages}</LinearLayout>"""
+        size = f'{wide} android:layout_height="52dp" android:layout_margin="4dp" android:textSize="13sp"'
     else:
-        body = pages + f'<LinearLayout {wide} android:layout_height="wrap_content" android:background="#66000000">{nav}</LinearLayout>'
-    return f"""<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/fragment_menu_main" android:orientation="vertical" {wide} android:layout_height="match_parent">
-    <LinearLayout {wide} android:layout_height="wrap_content" android:paddingHorizontal="4dp">{tabs}</LinearLayout>
-    {body}
-</LinearLayout>
-"""
+        size = 'android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:layout_margin="4dp" android:textSize="14sp"'
+    editions = text("tab_java", "JAVA", size) + text("tab_bedrock", "BEDROCK", size)
+    if sideways:
+        body = f"""<LinearLayout android:id="@+id/fragment_menu_main" {wide} android:layout_height="match_parent">
+            <LinearLayout android:orientation="vertical" android:layout_width="112dp" android:layout_height="match_parent" android:background="#99000000">{editions}</LinearLayout>
+            <LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent">{top}{pages}</LinearLayout>
+        </LinearLayout>"""
+    else:
+        body = f"""<LinearLayout android:id="@+id/fragment_menu_main" android:orientation="vertical" {wide} android:layout_height="match_parent">
+            <LinearLayout {wide} android:layout_height="wrap_content" android:paddingHorizontal="4dp" android:background="#99000000">{editions}</LinearLayout>
+            {top}{pages}</LinearLayout>"""
+    ns = 'xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"'
+    return '<?xml version="1.0" encoding="utf-8"?>\n' + body.replace("<LinearLayout", f"<LinearLayout {ns}", 1)
 
 (main / "res/layout/fragment_launcher.xml").write_text(screen(False))
 (main / "res/layout-land/fragment_launcher.xml").write_text(screen(True))
@@ -156,6 +160,7 @@ edit(fragment, "        mVersionSpinner = view.findViewById(R.id.mc_version_spin
             applyTheme(view);
         });
         applyTheme(view);
+        showPage(view, false);
 """)
 edit(fragment, "    private File getCurrentProfileDirectory() {", """    // Ice, Emerald, Amethyst, Lava: accent, accent dark, background
     private static final int[][] COLDZ_THEMES = {
@@ -217,6 +222,8 @@ edit(fragment, "    private File getCurrentProfileDirectory() {", """    // Ice,
     }
 
     private void showPage(View view, boolean tools) {
+        view.findViewById(R.id.nav_home).setAlpha(tools ? 0.5f : 1f);
+        view.findViewById(R.id.nav_tools).setAlpha(tools ? 1f : 0.5f);
         view.findViewById(R.id.page_home).setVisibility(tools ? View.GONE : View.VISIBLE);
         view.findViewById(R.id.page_tools).setVisibility(tools ? View.VISIBLE : View.GONE);
     }
