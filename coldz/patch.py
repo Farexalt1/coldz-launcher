@@ -54,50 +54,26 @@ def row(*items):
     return ('<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">'
             + "".join(items) + "</LinearLayout>")
 
+def text(ident, label, extra):
+    return f'<TextView android:id="@+id/{ident}" android:gravity="center" android:text="{label}" android:textColor="#FFFFFF" android:textStyle="bold" {extra}/>'
+
+def column(ident, content, extra=""):
+    name = f'android:id="@+id/{ident}"' if ident else ""
+    return f'<LinearLayout {name} android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" {extra}>{content}</LinearLayout>'
+
 def screen(sideways):
-    hero = f"""<LinearLayout android:id="@+id/hero" android:orientation="vertical" android:gravity="bottom" android:padding="20dp"
-        android:layout_margin="8dp" android:layout_width="{'0dp' if sideways else 'match_parent'}"
-        android:layout_height="{'match_parent' if sideways else '190dp'}" {'android:layout_weight="1"' if sideways else ''}>
+    wide = 'android:layout_width="match_parent"'
+    hero = f"""<LinearLayout android:id="@+id/hero" android:orientation="vertical" android:gravity="center" android:padding="16dp"
+        android:layout_margin="6dp" android:layout_width="{'0dp' if sideways else 'match_parent'}"
+        android:layout_height="{'match_parent' if sideways else '230dp'}" {'android:layout_weight="1"' if sideways else ''}>
         <TextView android:id="@+id/coldz_header" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="COLDZ CLIENT" android:letterSpacing="0.2" android:textStyle="bold" android:textSize="13sp"/>
+            android:text="COLDZ CLIENT" android:letterSpacing="0.35" android:textStyle="bold" android:textSize="14sp"/>
         <TextView android:id="@+id/hero_title" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="28sp"/>
+            android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="32sp"/>
         <TextView android:id="@+id/hero_subtitle" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:textColor="#CCFFFFFF" android:textSize="13sp"/>
     </LinearLayout>"""
-    tiles = ('<LinearLayout android:id="@+id/java_panel" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">'
-             + row(button("mods_button", "Mods", "@drawable/ic_add"),
-                   button("open_files_button", "Files", "@drawable/ic_folder"))
-             + row(button("custom_control_button", "Controls", "@drawable/ic_menu_custom_controls"),
-                   button("install_jar_button", "Run .jar", "@drawable/ic_menu_install_jar"))
-             + row(button("share_logs_button", "Share logs", "@android:drawable/ic_menu_share"))
-             + "</LinearLayout>"
-             + row(button("fps_button", "FPS Boost"), button("theme_button", "Theme"))
-             + row(button("news_button", "Wiki", extra='android:visibility="gone"'),
-                   button("discord_button", "Discord", extra='android:visibility="gone"')))
-    scroll = f"""<ScrollView android:layout_width="{'0dp' if sideways else 'match_parent'}" android:layout_height="{'match_parent' if sideways else 'wrap_content'}"
-        {'android:layout_weight="1"' if sideways else ''}>
-        <LinearLayout android:orientation="vertical" android:padding="4dp" android:layout_width="match_parent" android:layout_height="wrap_content">
-        {tiles}</LinearLayout></ScrollView>"""
-    if sideways:
-        body = f'<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">{hero}{scroll}</LinearLayout>'
-    else:
-        body = f"""<ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-            <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
-            {hero}<LinearLayout android:orientation="vertical" android:padding="4dp" android:layout_width="match_parent" android:layout_height="wrap_content">{tiles}</LinearLayout>
-            </LinearLayout></ScrollView>"""
-    tabs = "".join(f"""<TextView android:id="@+id/{i}" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp"
-        android:layout_margin="4dp" android:gravity="center" android:text="{t}" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="15sp"/>"""
-        for i, t in (("tab_java", "JAVA"), ("tab_bedrock", "BEDROCK")))
-    return f"""<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/fragment_menu_main" android:orientation="vertical"
-    android:layout_width="match_parent" android:layout_height="match_parent">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="4dp">{tabs}</LinearLayout>
-    {body}
-    <LinearLayout android:id="@+id/java_bar" android:orientation="{'horizontal' if sideways else 'vertical'}" android:padding="8dp"
-        android:layout_width="match_parent" android:layout_height="wrap_content">
-        <LinearLayout android:layout_height="52dp" android:layout_width="{'0dp' if sideways else 'match_parent'}" {'android:layout_weight="1"' if sideways else ''}>
+    dock = column("java_bar", f"""<LinearLayout {wide} android:layout_height="52dp">
             <com.kdt.mcgui.mcVersionSpinner android:id="@+id/mc_version_spinner" android:layout_width="0dp" android:layout_weight="1"
                 android:layout_height="match_parent" android:background="@android:color/transparent" android:drawableEnd="@drawable/spinner_arrow"
                 app:drawableEndSize="@dimen/padding_heavy" app:drawableStartIntegerScaling="true"
@@ -105,11 +81,43 @@ def screen(sideways):
             <ImageButton android:id="@+id/edit_profile_button" android:layout_width="52dp" android:layout_height="match_parent"
                 android:background="?android:attr/selectableItemBackground" android:src="@drawable/ic_edit_profile"/>
         </LinearLayout>
-        <com.kdt.mcgui.MineButton android:id="@+id/play_button" android:layout_height="56dp" android:text="@string/main_play"
-            android:textAllCaps="true" android:layout_width="{'0dp' if sideways else 'match_parent'}" {'android:layout_weight="1"' if sideways else ''}/>
-    </LinearLayout>
-    <com.kdt.mcgui.MineButton android:id="@+id/bedrock_button" android:layout_width="match_parent" android:layout_height="56dp"
-        android:layout_margin="8dp" android:text="PLAY BEDROCK" android:visibility="gone"/>
+        <com.kdt.mcgui.MineButton android:id="@+id/play_button" {wide} android:layout_height="64dp" android:text="LAUNCH" android:textSize="20sp"/>""",
+        'android:padding="6dp"')
+    dock += f'<com.kdt.mcgui.MineButton android:id="@+id/bedrock_button" {wide} android:layout_height="64dp" android:layout_margin="6dp" android:text="LAUNCH BEDROCK" android:textSize="20sp"/>'
+    cards = (column("java_home", row(button("mods_button", "Get Mods", "@drawable/ic_add")))
+             + column("bedrock_panel", row(button("server_button", "Add Server"), button("import_button", "Import Pack"))
+                      + row(button("update_button", "Get / Update")))
+             + row(button("fps_button", "FPS Boost")))
+    if sideways:
+        home = f"""<LinearLayout android:id="@+id/page_home" android:layout_width="match_parent" android:layout_height="match_parent">
+            {hero}<ScrollView android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent">{column("", dock + cards)}</ScrollView></LinearLayout>"""
+    else:
+        home = f'<ScrollView android:id="@+id/page_home" {wide} android:layout_height="match_parent">{column("", hero + dock + cards)}</ScrollView>'
+    tools = (column("java_panel", row(button("open_files_button", "Files", "@drawable/ic_folder"),
+                                      button("custom_control_button", "Controls", "@drawable/ic_menu_custom_controls"))
+                    + row(button("install_jar_button", "Run .jar", "@drawable/ic_menu_install_jar"),
+                          button("share_logs_button", "Share logs", "@android:drawable/ic_menu_share")))
+             + row(button("theme_button", "Change Theme"))
+             + row(button("news_button", "Wiki", extra='android:visibility="gone"'),
+                   button("discord_button", "Discord", extra='android:visibility="gone"'))
+             + f'<TextView {wide} android:layout_height="wrap_content" android:padding="12dp" android:textColor="#88FFFFFF" android:textSize="11sp" android:text="Java engine: Amethyst (LGPL-3.0). Not an official Minecraft product."/>')
+    pages = f"""<FrameLayout android:layout_width="{'0dp' if sideways else 'match_parent'}" android:layout_height="{'match_parent' if sideways else '0dp'}" android:layout_weight="1">
+        {home}<ScrollView android:id="@+id/page_tools" {wide} android:layout_height="match_parent" android:visibility="gone">{column("", tools)}</ScrollView></FrameLayout>"""
+    size = 'android:layout_width="84dp" android:layout_height="0dp"' if sideways else 'android:layout_width="0dp" android:layout_height="54dp"'
+    nav = "".join(text(i, t, size + ' android:layout_weight="1" android:textSize="13sp"')
+                  for i, t in (("nav_home", "HOME"), ("nav_mods", "MODS"), ("nav_tools", "TOOLS")))
+    tabs = "".join(text(i, t, 'android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp" android:layout_margin="4dp" android:textSize="14sp"')
+                   for i, t in (("tab_java", "JAVA"), ("tab_bedrock", "BEDROCK")))
+    if sideways:
+        body = f"""<LinearLayout {wide} android:layout_height="0dp" android:layout_weight="1">
+            <LinearLayout android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="match_parent" android:background="#66000000">{nav}</LinearLayout>{pages}</LinearLayout>"""
+    else:
+        body = pages + f'<LinearLayout {wide} android:layout_height="wrap_content" android:background="#66000000">{nav}</LinearLayout>'
+    return f"""<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/fragment_menu_main" android:orientation="vertical" {wide} android:layout_height="match_parent">
+    <LinearLayout {wide} android:layout_height="wrap_content" android:paddingHorizontal="4dp">{tabs}</LinearLayout>
+    {body}
 </LinearLayout>
 """
 
@@ -122,6 +130,16 @@ edit(fragment, "        mVersionSpinner = view.findViewById(R.id.mc_version_spin
      """        mVersionSpinner = view.findViewById(R.id.mc_version_spinner);
         view.findViewById(R.id.bedrock_button).setOnClickListener(v -> playBedrock());
         view.findViewById(R.id.mods_button).setOnClickListener(v -> openMods());
+        view.findViewById(R.id.server_button).setOnClickListener(v -> addServer());
+        view.findViewById(R.id.import_button).setOnClickListener(v -> importPack.launch(new String[]{"*/*"}));
+        view.findViewById(R.id.update_button).setOnClickListener(v -> Tools.openURL(requireActivity(),
+                "https://play.google.com/store/apps/details?id=com.mojang.minecraftpe"));
+        view.findViewById(R.id.nav_home).setOnClickListener(v -> showPage(view, false));
+        view.findViewById(R.id.nav_tools).setOnClickListener(v -> showPage(view, true));
+        view.findViewById(R.id.nav_mods).setOnClickListener(v -> {
+            if (coldzPrefs().getBoolean("bedrock", false)) importPack.launch(new String[]{"*/*"});
+            else openMods();
+        });
         view.findViewById(R.id.tab_java).setOnClickListener(v -> selectTab(view, false));
         view.findViewById(R.id.tab_bedrock).setOnClickListener(v -> selectTab(view, true));
         view.findViewById(R.id.fps_button).setOnClickListener(v -> new AlertDialog.Builder(requireContext())
@@ -167,16 +185,22 @@ edit(fragment, "    private File getCurrentProfileDirectory() {", """    // Ice,
         ((TextView) view.findViewById(R.id.coldz_header)).setTextColor(main);
         ((TextView) view.findViewById(R.id.hero_title)).setText(bedrock ? "Bedrock Edition" : "Java Edition");
         ((TextView) view.findViewById(R.id.hero_subtitle)).setText(bedrock
-                ? "Opens the official Minecraft app" : "Pick a version below and press Play");
+                ? bedrockStatus() : "Pick your version and launch");
         view.findViewById(R.id.java_panel).setVisibility(bedrock ? View.GONE : View.VISIBLE);
         view.findViewById(R.id.java_bar).setVisibility(bedrock ? View.GONE : View.VISIBLE);
+        view.findViewById(R.id.java_home).setVisibility(bedrock ? View.GONE : View.VISIBLE);
+        view.findViewById(R.id.bedrock_panel).setVisibility(bedrock ? View.VISIBLE : View.GONE);
+        for (int id : new int[]{R.id.nav_home, R.id.nav_mods, R.id.nav_tools}) {
+            ((TextView) view.findViewById(id)).setTextColor(main);
+        }
         view.findViewById(R.id.bedrock_button).setVisibility(bedrock ? View.VISIBLE : View.GONE);
         view.findViewById(R.id.tab_java).setBackground(bedrock
                 ? rounded(0x18FFFFFF, 0x18FFFFFF, 30 * dp) : rounded(c[0], c[1], 30 * dp));
         view.findViewById(R.id.tab_bedrock).setBackground(bedrock
                 ? rounded(main, dark, 30 * dp) : rounded(0x18FFFFFF, 0x18FFFFFF, 30 * dp));
         int[] ids = {R.id.mods_button, R.id.open_files_button, R.id.custom_control_button, R.id.install_jar_button,
-                R.id.share_logs_button, R.id.fps_button, R.id.theme_button};
+                R.id.share_logs_button, R.id.fps_button, R.id.theme_button, R.id.server_button, R.id.import_button,
+                R.id.update_button};
         for (int id : ids) {
             GradientDrawable card = rounded(0x22FFFFFF, 0x0AFFFFFF, 18 * dp);
             card.setStroke((int) dp, (main & 0x00FFFFFF) | 0x77000000);
@@ -190,6 +214,71 @@ edit(fragment, "    private File getCurrentProfileDirectory() {", """    // Ice,
         GradientDrawable drawable = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{from, to});
         drawable.setCornerRadius(radius);
         return drawable;
+    }
+
+    private void showPage(View view, boolean tools) {
+        view.findViewById(R.id.page_home).setVisibility(tools ? View.GONE : View.VISIBLE);
+        view.findViewById(R.id.page_tools).setVisibility(tools ? View.VISIBLE : View.GONE);
+    }
+
+    private String bedrockStatus() {
+        try {
+            return "Minecraft " + requireContext().getPackageManager()
+                    .getPackageInfo("com.mojang.minecraftpe", 0).versionName + " installed";
+        } catch (PackageManager.NameNotFoundException e) {
+            return "Minecraft is not installed yet";
+        }
+    }
+
+    private void addServer() {
+        LinearLayout box = new LinearLayout(requireContext());
+        box.setOrientation(LinearLayout.VERTICAL);
+        EditText name = new EditText(requireContext());
+        name.setHint("Server name");
+        EditText address = new EditText(requireContext());
+        address.setHint("Address");
+        EditText port = new EditText(requireContext());
+        port.setHint("Port");
+        port.setText("19132");
+        port.setInputType(InputType.TYPE_CLASS_NUMBER);
+        box.addView(name);
+        box.addView(address);
+        box.addView(port);
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Add Bedrock server")
+                .setView(box)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton("Add", (d, w) -> {
+                    String host = address.getText().toString().trim();
+                    String number = port.getText().toString().trim();
+                    if (!host.matches("[A-Za-z0-9.-]+") || !number.matches("\\d{1,5}")) {
+                        Toast.makeText(requireContext(), "Check the address and port", Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    String label = name.getText().toString().trim();
+                    if (label.isEmpty()) label = host;
+                    openInMinecraft(new Intent(Intent.ACTION_VIEW, Uri.parse(
+                            "minecraft://?addExternalServer=" + Uri.encode(label) + "|" + host + ":" + number)));
+                })
+                .show();
+    }
+
+    private final ActivityResultLauncher<String[]> importPack =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri == null) return;
+                Intent intent = new Intent(Intent.ACTION_VIEW);
+                intent.setDataAndType(uri, "application/octet-stream");
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                openInMinecraft(intent);
+            });
+
+    private void openInMinecraft(Intent intent) {
+        try {
+            startActivity(intent.setPackage("com.mojang.minecraftpe"));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(requireContext(), "Minecraft couldn't open that. Check it's installed, or open the file from your file manager.",
+                    Toast.LENGTH_LONG).show();
+        }
     }
 
     private void openMods() {
@@ -214,7 +303,25 @@ edit(fragment, "import android.content.Intent;\n", """import android.content.Int
 import android.content.SharedPreferences;
 import android.graphics.drawable.GradientDrawable;
 import android.widget.TextView;
+import android.content.ActivityNotFoundException;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.text.InputType;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 """)
+
+# Replace the engine's name and logo with ColdZ (credits stay on the Tools page and in the licenses)
+def rename(match):
+    return ">" + re.sub(r"Amethyst|PojavLauncher|Pojav", "ColdZ", match.group(1)) + "<"
+
+for xml in (main / "res").glob("values*/strings.xml"):
+    xml.write_text(re.sub(r">([^<>]*)<", rename, xml.read_text()))
+edit(main / "java/net/kdt/pojavlaunch/Tools.java", 'APP_NAME = "Amethyst"', 'APP_NAME = "ColdZ"')
+(main / "res/drawable/ic_pojav_full.webp").unlink()
+(main / "res/drawable/ic_pojav_full.xml").write_text((main / "res/drawable/coldz_icon.xml").read_text())
 
 source = pathlib.Path(__file__).parent / "ColdZMods.java"
 (fragment.parent / "ColdZMods.java").write_text(source.read_text())
